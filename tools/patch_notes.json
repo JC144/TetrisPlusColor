@@ -1,4 +1,13 @@
 {
+  "00:1874": "VS disconnect watchdog: expire after 180 VBlanks without a peer instead of 15 screen updates",
+  "00:1878": "VS disconnect watchdog: the serial ISR clears the counter and VBlank advances it",
+  "00:1991": "ReadJoypadSample returns a settled matrix reading to GBC_PollControls for edge detection",
+  "00:21ea": "VS_LinkSerial: load the next queued byte or an idle heartbeat",
+  "00:2202": "VS_LinkSerial: schedule the next clock and rearm the serial port",
+  "00:221e": "VS_LinkInit and discovery: clear the session and retry probes without interrupting an active exchange",
+  "00:225e": "VS_UpdateDiscovery: finish a discovery attempt or retry the handshake",
+  "00:2268": "VS link mailbox queues and reset helpers, replacing the original four-byte-slot queue code",
+  "05:61ee": "Validate both saved rotation bindings before indexing the A/B/Up table",
   "00:0afe": "CONTINUE screen (bank00 handler): accept A as well as Start to continue (and $08 -> and $09)",
   "00:0b23": "CONTINUE screen (bank00 handler): counter decrement moved from A to B (and $01 -> and $02)",
   "00:1928": "Call_000_1919 rewritten: stages the whole vignette CHR into wChrStaging (WRAM bank 2) and arms the VBlank GDMA, replacing the original 8-byte streaming loop",

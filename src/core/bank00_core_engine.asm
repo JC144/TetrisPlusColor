@@ -10,7 +10,7 @@
 ; Key functions:
 ;   RenderTilemapCell ($1b27)      - Tilemap cell render pipeline (46 calls)
 ;   ClearObjectFields ($1ddb)     - Zero object field initialization (33 calls)
-;   IncrementAttractCounter ($1868) - Attract mode timeout (31 calls)
+;   VS_CheckDisconnect ($1868) - VS link loss and result-screen exit
 ;   ClearSpriteBuffer ($1b0f)     - Clear sprite shadow buffer (16 calls)
 ;   DispatchBankRoutine ($1c56)   - Cross-bank routine dispatcher (13 calls)
 ;   AdvanceScreenState ($2041)    - State machine progression (73 calls)

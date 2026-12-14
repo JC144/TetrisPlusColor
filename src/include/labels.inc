@@ -22,6 +22,25 @@ DEF SCREEN_SUBSTATE      EQU $c5a2  ; Sub-state index into screen handler jump t
 DEF ANIM_FRAME           EQU $c5a3  ; Animation frame counter (0-180, incremented per frame)
 DEF GAME_MODE            EQU $c7af  ; Game mode/difficulty flags
 
+; VS exchanges one game byte per full-duplex transfer. The two queue pages
+; and mailbox addresses are shared with the original screen handlers.
+DEF wLinkClockTurn       EQU $d600
+DEF wLinkHost            EQU $d601
+DEF wLinkProbeFrames     EQU $d602
+DEF wLinkSending         EQU $d603  ; byte currently offered on SB
+DEF wLinkActive          EQU $d605
+DEF wLinkSilentFrames    EQU $d607
+DEF wLinkRxByte          EQU $d627
+DEF wLinkTxByte          EQU $d62d
+DEF wLinkTxWrite         EQU $d633
+DEF wLinkTxRead          EQU $d635
+DEF wLinkRxWrite         EQU $d638
+DEF wLinkRxRead          EQU $d63a
+DEF wLinkTxQueue         EQU $d400
+DEF wLinkRxQueue         EQU $d500
+DEF LINK_RETRY_FRAMES    EQU 32
+DEF LINK_TIMEOUT_FRAMES  EQU 180
+
 ; Rendering
 DEF RENDER_FLAGS         EQU $c5c8  ; Rendering dispatch flags
 DEF RENDER_REQUEST       EQU $c5c9  ; Screen redraw request flag (1=redraw needed)

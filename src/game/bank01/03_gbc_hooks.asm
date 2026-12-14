@@ -326,7 +326,16 @@ GBC_LevelSelectB::
 GBC_HardDrop::
     ldh a, [$ff8d]
     and $40
+    jr z, .down
+    ; Up is a valid Options binding. Keep a configured rotation from
+    ; dropping and locking the same piece on that press.
+    ld a, [$c690]
+    cp $40
+    jr z, .down
+    ld a, [$c691]
+    cp $40
     jr nz, .drop
+.down:
     ldh a, [$ff8d]
     and $80
     ret
@@ -367,6 +376,131 @@ GBC_HardDrop::
 .lock:
     ld a, $80
     or a                        ; NZ -> caller runs its Down branch (locks)
+    ret
+
+; Retain the last held state for any contact that disagrees between two
+; settled matrix reads. A single noisy sample cannot create a rotation
+; edge or re-arm a button that the player is still holding.
+GBC_PollControls:
+    push de
+    call ReadJoypadSample
+.firstSample:
+    ld d, a
+    call ReadJoypadSample
+    ld e, a
+    xor d
+    ld d, a                     ; bits changing between samples
+    ldh a, [$ff8c]
+    xor e
+    and d
+    xor e
+    ld b, a                     ; stable held buttons
+    ldh a, [$ff8c]
+    xor b
+    and b
+    ldh [$ff8d], a
+    ld a, b
+    ldh [$ff8c], a
+    pop de
+    ret
+
+; VS reuses the same byte for several different menus. A delayed Ready
+; ($04), for example, must never index the two-entry piece table at $4100.
+VS_ReadMessage:
+    ld a, [wLinkRxByte]
+    ld b, a
+    ld a, [SCREEN_SUBSTATE]
+    cp 6
+    jr z, .matchLength
+    cp 7
+    jr z, .matchLength
+    cp 14
+    jr z, .difficulty
+    cp 15
+    jr z, .difficulty
+    cp 18
+    jr z, .pieceTable
+    cp 23
+    jr z, .playing
+    cp 28
+    jr z, .result
+    cp 30
+    jr z, .result
+.accept:
+    ld a, b
+.store:
+    ld [GAME_MODE], a
+    ret
+.ignore:
+    xor a
+    jr .store
+.matchLength:
+    ld a, b
+    and $fc
+    cp $80                      ; best-of selector $80..$83
+    jr z, .accept
+    jr .ignore
+.difficulty:
+    ld a, b
+    cp 5                        ; 1..3 or 4 = ready (0 = idle)
+    jr c, .accept
+    jr .ignore
+.pieceTable:
+    ld a, b
+    cp 2
+    jr c, .accept
+    jr .ignore
+.playing:
+    ld a, b
+    and $e0
+    cp $40                      ; press depth
+    jr z, .accept
+    cp $80                      ; professor height
+    jr z, .accept
+    ld a, b
+    cp $d0                      ; pause
+    jr z, .accept
+    cp $c8                      ; round won/lost
+    jr z, .accept
+    sub $c1                     ; garbage $c1..$c3, round end $c4
+    cp 4
+    jr c, .accept
+    jr .ignore
+.result:
+    ld a, b
+    cp $fd                      ; explicit B at the peer's result prompt
+    jr nz, .continue
+    ld a, $ff                   ; local request consumed by the VS watchdog
+    jr .store
+.continue:
+    cp $80
+    jr z, .accept
+    cp $20
+    jr z, .accept
+    jr .ignore
+
+VS_ResultButton:
+    ldh a, [$ff8d]
+    bit 1, a
+    jr nz, .leave
+    and 1
+    ret
+.leave:
+    ld a, $fd
+    ld [wLinkTxByte], a
+    call Jump_000_187e
+    xor a
+    ret
+
+VS_StorePieceSeed:
+    cp $dd
+    jr z, .reserved
+    cp $fe
+    jr c, .store
+.reserved:
+    xor a                       ; zero is also the receiver's initial seed
+.store:
+    ld [$c7ae], a
     ret
 
     ds $8000 - @, 0

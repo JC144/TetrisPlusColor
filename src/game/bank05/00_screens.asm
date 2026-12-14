@@ -4357,7 +4357,7 @@ jr_005_59f0:
     or a
     ret z
 
-    call Call_000_0174
+    call VS_BeginReset          ; stop link IRQs before clearing their WRAM
     ld a, [$c67f]
     push af
     call Call_000_01f5
@@ -4369,8 +4369,8 @@ jr_005_59f0:
     ldh [rIF], a
     ld a, $0d
     ldh [rIE], a
-    ei
-    call Call_000_01f8
+    call VS_FinishReset
+    nop
     pop af
     ld [$c67f], a
     ld a, $01
@@ -5643,23 +5643,24 @@ jr_005_61d1:
 Call_005_61eb:
 Jump_005_61eb:
     ld a, [$a0ef]
-    ld hl, $6208
-    ld d, $00
-    ld e, a
-    add hl, de
-    ld a, [hl]
-    ld [$c691], a
+    cp 3
+    jr nc, .defaults
+    ld c, a
     ld a, [$a0ee]
-    ld hl, $6208
-    ld d, $00
-    ld e, a
-    add hl, de
-    ld a, [hl]
-    ld [$c690], a
+    cp 3
+    jr nc, .defaults
+    cp c
+    jr nz, .load
+.defaults:
+    xor a                       ; A counterclockwise, B clockwise
+    ld c, 1
+.load:
+    call VS_LoadRotationMasks
     ret
 
-
-    ld bc, $4002
+    ds $6208 - @, 0
+RotationButtonMasks:
+    db $01, $02, $40            ; A, B, Up (original Options choices)
 
 Call_005_620b:
     ld hl, $a010

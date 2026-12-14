@@ -1,6 +1,7 @@
 # Tetris Plus - GBC Homebrew
-## Last release
-[v1.0](https://github.com/JC144/TetrisPlusColor/releases/tag/Release)
+
+## Latest release
+Download the `.bps` patch from **Assets** on the [v1.6 release page](https://github.com/JC144/TetrisPlusColor/releases/tag/Release).
 
 ## Why?
 I loved this game on PSX. I recently bought a Game Boy Color and discovered a Game Boy version of it... but in grey.
@@ -33,6 +34,18 @@ The big part was done, the game still needed some little fixes to be nice to pla
 * Hardfall with top button!
 
 I'm proud of the result and I enjoyed it a lot!
+
+## How to patch your ROM
+
+Releases include only the patch. You'll need your own unmodified copy of `Tetris Plus (USA, Europe) (SGB Enhanced).gb`.
+
+1. Open [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/).
+2. Under **ROM file**, select your original `.gb` file.
+3. Under **Patch file**, select the `.bps` file you downloaded.
+4. Click **Apply patch** to download the patched ROM.
+5. Open the downloaded ROM in a Game Boy Color emulator or write it on a flashcard.
+
+If the checksum doesn't match, check the region (*CRC32* should be *DAFC3BFF*) and make sure the ROM hasn't already been patched. Keep the original `.gb` file and use it for every update.
 
 ## Contribution
 If you want to contribute and modify some levels, there are already some tools available in the ./tools folder — see [tools/README.md](tools/README.md) for the build, the colorization studio and the graphics export/import scripts.

@@ -135,7 +135,7 @@ Call_000_0049:
     nop
 
 TimerOverflowInterrupt::
-    jp Jump_000_21c1
+    jp VS_LinkTimer
 
 
     nop
@@ -145,7 +145,7 @@ TimerOverflowInterrupt::
     nop
 
 SerialTransferCompleteInterrupt::
-    jp Jump_000_211e
+    jp VS_LinkSerial
 
 
     nop

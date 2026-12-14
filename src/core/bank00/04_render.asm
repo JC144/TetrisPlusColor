@@ -4,6 +4,8 @@
 ; ============================================================================
 ASSERT @ == $1971 ; pinned: callers use the original address
 Call_000_1971:
+    jp GBC_PollControls         ; main loop has bank 1 mapped
+ReadJoypadSample:
     ld c, $00
     ld a, $20
     ldh [c], a
@@ -37,14 +39,10 @@ Call_000_1971:
     ld b, a
     ld a, $30
     ldh [c], a
-    ldh a, [$ff8c]
-    xor b
-    and b
-    ldh [$ff8d], a
     ld a, b
-    ldh [$ff8c], a
     ret
 
+    ds $19a3 - @, 0
 
 Call_000_19a3:
     ld c, $80

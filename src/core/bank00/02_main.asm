@@ -49,7 +49,7 @@ jr_000_0236:
     ld a, $0d
     ldh [rIE], a
     ei
-    call Call_000_21d0
+    call VS_LinkInit
     ld a, $07
     rst $10
     ld a, $00
@@ -95,9 +95,9 @@ jr_000_0298:
     or a
     jr nz, jr_000_02c1
 
-    call Call_000_22df
-    call Call_000_2236
-    call Call_000_221f
+    call VS_ReadIncoming
+    call VS_QueueOutgoing
+    call VS_UpdateDiscovery
     call Call_000_1971
     call Call_000_0592
     call Call_000_20e3
@@ -169,7 +169,7 @@ jr_000_02f8:
 jr_000_030c:
     ld a, $01
     ldh [$ff92], a
-    call Call_000_2105
+    call VS_LinkVBlank
     pop hl
     pop de
     pop bc
@@ -721,7 +721,7 @@ Jump_000_0566:
 
 
 Jump_000_056d:
-    call Call_000_21d0
+    call VS_LinkInit
     ld a, $05
     rst $18
     ret
@@ -2383,7 +2383,7 @@ jr_000_0f47:
     push hl
     and $e0
     call $73bc
-    call $73c2
+    call VS_ReadMessage         ; was: call $73c2 (copy the RX mailbox)
     ld a, [SCREEN_SUBSTATE]
 
 Jump_000_0f76:
@@ -2466,15 +2466,15 @@ Call_000_0fc7:
     rla
     ld l, c
     rla
-    call Call_000_2216
+    call VS_StartDiscovery
     jp AdvanceScreenState
 
 
-    ld a, [$d605]
+    ld a, [wLinkActive]
     or a
     jr nz, jr_000_0fd9
 
-    jp AdvanceScreenState
+    jp VS_WaitForPeer
 
 
 jr_000_0fd9:
@@ -2491,7 +2491,7 @@ jr_000_0fd9:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2518,7 +2518,7 @@ jr_000_1017:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2542,7 +2542,7 @@ jr_000_1017:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2586,7 +2586,7 @@ jr_000_1017:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2610,7 +2610,7 @@ jr_000_1017:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2648,7 +2648,7 @@ Jump_000_10f4:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2672,7 +2672,7 @@ Jump_000_1111:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2707,7 +2707,7 @@ jr_000_112c:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2744,7 +2744,7 @@ jr_000_117a:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2759,7 +2759,7 @@ jr_000_117a:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2788,7 +2788,7 @@ jr_000_117a:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
 
 Jump_000_1202:
@@ -2805,7 +2805,7 @@ Jump_000_1202:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2829,7 +2829,7 @@ jr_000_1230:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2908,7 +2908,7 @@ jr_000_12b1:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2952,7 +2952,7 @@ jr_000_12e5:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -2972,7 +2972,7 @@ jr_000_12e5:
     ld [$c7ad], a
     call Call_001_5e0c
     ld a, [$c5c5]
-    ld [$c7ae], a
+    call VS_StorePieceSeed      ; reserve $ff for open bus on both ends
 
 jr_000_1320:
     call ClearSpriteBuffer
@@ -3016,7 +3016,7 @@ Jump_000_135d:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3056,7 +3056,7 @@ jr_000_139c:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3079,7 +3079,7 @@ jr_000_13be:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3127,7 +3127,7 @@ jr_000_13f0:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3191,7 +3191,7 @@ jr_000_1450:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3205,7 +3205,7 @@ jr_000_1450:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3257,7 +3257,7 @@ jr_000_14d8:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3279,7 +3279,7 @@ jr_000_1509:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3307,7 +3307,7 @@ jr_000_1509:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3323,7 +3323,7 @@ jr_000_1509:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3337,7 +3337,7 @@ jr_000_1509:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3346,10 +3346,9 @@ jr_000_1509:
     cp $80
     jr z, jr_000_1597
 
-    ldh a, [$ff8d]
-    and $01
+    call VS_ResultButton
     ret z
-
+    nop
     ld a, $80
     ld [$d62d], a
 
@@ -3362,7 +3361,7 @@ jr_000_1597:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3531,7 +3530,7 @@ jr_000_16ad:
     jp AdvanceScreenState
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3542,10 +3541,9 @@ jr_000_16ad:
     jr nz, jr_000_16da
 
 Call_000_16d0:
-    ldh a, [$ff8d]
-    and $01
+    call VS_ResultButton
     ret z
-
+    nop
     ld a, $20
     ld [$d62d], a
 
@@ -3570,7 +3568,7 @@ jr_000_16ea:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3605,7 +3603,7 @@ jr_000_172d:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3634,7 +3632,7 @@ jr_000_172d:
     ret
 
 
-    call IncrementAttractCounter
+    call VS_CheckDisconnect
     or a
     ret nz
 
@@ -3797,20 +3795,16 @@ jr_000_1853:
     ret
 
 
-IncrementAttractCounter:
+VS_CheckDisconnect:
     ld a, [GAME_MODE]
-    cp $ff
+    cp $ff                      ; only an explicit peer exit is mapped here
     jp z, Jump_000_187e
-
-    ld a, [$d607]
-    cp $0f
-    jp z, Jump_000_187e
-
-    inc a
-    ld [$d607], a
+    ld a, [wLinkSilentFrames]
+    cp LINK_TIMEOUT_FRAMES
+    jp nc, Jump_000_187e
     xor a
     ret
-
+    ds $187e - @, 0
 
 Jump_000_187e:
     ld a, $0a
